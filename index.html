@@ -3549,6 +3549,22 @@ reset();show('s0');
 })();
 
 /* ---------- 공용 플레이어 (08 이후) ---------- */
+/* 옷 입은 사람 (x,y = 머리 중심) */
+function arteMan(x,y,o){o=o||{};const s=o.s||1,shirt=o.shirt||'#5f7fa6',sd=o.shirtD||'#4b6890',pants=o.pants||'#3b4656',skin=o.skin||'#f2cba8',hair=o.hair||'#3a2c24',shoe=o.shoe||'#2b2b2b';
+ const P=(dx,dy)=>(x+dx*s).toFixed(1)+' '+(y+dy*s).toFixed(1);
+ return `<g>
+ <path d="M${P(-10,50)} L${P(-11,80)} L${P(-3,80)} L${P(0,57)} L${P(3,80)} L${P(11,80)} L${P(10,50)}Z" fill="${pants}"/>
+ <ellipse cx="${x-7*s}" cy="${y+81.5*s}" rx="${6.5*s}" ry="${3*s}" fill="${shoe}"/><ellipse cx="${x+7*s}" cy="${y+81.5*s}" rx="${6.5*s}" ry="${3*s}" fill="${shoe}"/>
+ <path d="M${P(-12,17)} Q${P(-21,30)} ${P(-19,45)}" fill="none" stroke="${sd}" stroke-width="${7*s}" stroke-linecap="round"/><path d="M${P(12,17)} Q${P(21,30)} ${P(19,45)}" fill="none" stroke="${sd}" stroke-width="${7*s}" stroke-linecap="round"/>
+ <circle cx="${x-19*s}" cy="${y+48*s}" r="${3.4*s}" fill="${skin}"/><circle cx="${x+19*s}" cy="${y+48*s}" r="${3.4*s}" fill="${skin}"/>
+ <rect x="${x-3*s}" y="${y+7*s}" width="${6*s}" height="${8*s}" fill="${skin}"/>
+ <path d="M${P(-14,18)} Q${P(-14,13)} ${P(-8,13)} L${P(8,13)} Q${P(14,13)} ${P(14,18)} L${P(12,52)} L${P(-12,52)}Z" fill="${shirt}"/>
+ <path d="M${P(-5,13)} L${P(0,20)} L${P(5,13)}" fill="none" stroke="#fff" stroke-width="${1.6*s}" stroke-linejoin="round"/>
+ <rect x="${x-12*s}" y="${y+49*s}" width="${24*s}" height="${3*s}" fill="#2b2b2b" opacity=".55"/>
+ <circle cx="${x}" cy="${y}" r="${10*s}" fill="${skin}"/>
+ <path d="M${P(-10.5,1)} Q${P(-11,-12)} ${P(0,-12)} Q${P(11,-12)} ${P(10.5,1)} Q${P(7,-6)} ${P(0,-6)} Q${P(-7,-6)} ${P(-10.5,1)}Z" fill="${hair}"/>
+ <circle cx="${x-3.5*s}" cy="${y+1.5*s}" r="${1.1*s}" fill="#333"/><circle cx="${x+3.5*s}" cy="${y+1.5*s}" r="${1.1*s}" fill="#333"/>
+ </g>`}
 function artePlayer(pid,S,reset){
   const root=document.getElementById(pid),capT=root.querySelector('.ct'),capB=root.querySelector('.cb'),bar=root.querySelector('.pbar i'),tabsEl=root.querySelector('.ptabs');
   const ctx={timers:[],raf:[],reduce:matchMedia('(prefers-reduced-motion: reduce)').matches};
@@ -4255,7 +4271,7 @@ const S3=`<rect x="30" y="120" width="120" height="70" rx="6" fill="#fff" stroke
  ${wire('M480 148 C520 148 520 150 560 150','#c9372c','jC',3)}${wire('M480 162 C520 162 520 160 560 160','#2d2d2b','jD',3)}
  <g class="jf" id="jPol" style="opacity:0"><text x="520" y="210" text-anchor="middle" font-size="11.5" fill="#c9372c" font-weight="800">SMPS 빨강 + → LED 땡땡이선</text><text x="520" y="228" text-anchor="middle" font-size="11.5" fill="#2d2d2b" font-weight="800">SMPS 검정 − → LED 흰선</text></g>
  <g id="jFlow">${[0,1,2,3,4,5].map(i=>`<circle class="jdot" style="animation-delay:${i*.35}s" r="4" fill="#f2b33d"><animateMotion dur="2.1s" begin="${i*.35}s" repeatCount="indefinite" path="M150 155 H200 M278 155 H330 M480 148 H560"/></circle>`).join('')}</g>
- <g id="jMan" class="jt" style="transform:translateX(-120px);opacity:0"><circle cx="250" cy="270" r="10" fill="#9b7e6f"/><path d="M250 282 v34 M250 292 l-14 12 M250 292 l14 12 M250 316 l-10 22 M250 316 l10 22" stroke="#9b7e6f" stroke-width="5" stroke-linecap="round"/></g>
+ <g id="jMan" class="jt" style="transform:translateX(-120px);opacity:0">${arteMan(250,262,{s:.9})}</g>
  <g id="jWave" class="jf" style="opacity:0" fill="none" stroke="#9b7e6f" stroke-width="2"><path d="M222 196 q17 12 34 0"/><path d="M214 206 q25 18 50 0"/></g>
  <rect id="jLit" x="560" y="147" width="130" height="16" rx="3" fill="#fff6cf" style="opacity:0;transition:opacity .6s"/><ellipse id="jLg" cx="625" cy="150" rx="90" ry="40" fill="url(#jGlow)" style="opacity:0;transition:opacity .6s"/>
  ${badge('jB1',360,340,300,'사람 감지 → 간접등 ON',OK)}`;
@@ -4329,8 +4345,8 @@ const T=(id,v)=>{const e=$(id);if(e)e.style.transform=v};
 const O=(id,v)=>{const e=$(id);if(e)e.style.opacity=v};
 const RED='#b0493a',OK='#6f8a67';
 const badge=(id,x,y,w,txt,col)=>`<g id="${id}" class="hf" style="opacity:0"><rect x="${x-w/2}" y="${y}" width="${w}" height="32" rx="16" fill="${col}"/><text x="${x}" y="${y+21}" text-anchor="middle" font-size="13" fill="#fff" font-weight="700">${txt}</text></g>`;
-const man=(x,y,col='#9b7e6f',id='')=>`<g ${id?`id="${id}"`:''} class="ht"><circle cx="${x}" cy="${y}" r="11" fill="${col}"/><path d="M${x} ${y+13} v40 M${x} ${y+24} l-15 14 M${x} ${y+24} l15 14 M${x} ${y+53} l-11 26 M${x} ${y+53} l11 26" stroke="${col}" stroke-width="6" stroke-linecap="round"/></g>`;
-const heatMan=(x,y,id)=>`<g id="${id}" class="ht"><ellipse cx="${x}" cy="${y+40}" rx="34" ry="62" fill="url(#hHeat)"/>${man(x,y,'#ffd25a').replace(' class="ht"','')}</g>`;
+const man=(x,y,col='#9b7e6f',id='',o)=>`<g ${id?`id="${id}"`:''} class="ht">${arteMan(x,y,o||(col==='#9b7e6f'?{}:{shirt:col,shirtD:col}))}</g>`;
+const heatMan=(x,y,id)=>`<g id="${id}" class="ht"><ellipse cx="${x}" cy="${y+40}" rx="34" ry="62" fill="url(#hHeat)"/>${arteMan(x,y,{shirt:'#ffb347',shirtD:'#f59a2c',pants:'#f07a3c',skin:'#ffe58a',hair:'#ff8a3c',shoe:'#e0602c'})}</g>`;
 const lamp=(x,id)=>`<g><rect x="${x-18}" y="104" width="36" height="6" rx="2" fill="#fff" stroke="#bdb7ab"/><ellipse id="${id}" cx="${x}" cy="190" rx="90" ry="110" fill="url(#hGlow)" style="opacity:0;transition:opacity .6s"/></g>`;
 const ceiling=(x0=30,x1=690)=>`<rect x="${x0}" y="40" width="${x1-x0}" height="50" fill="#efede8"/><rect x="${x0}" y="90" width="${x1-x0}" height="14" fill="url(#hGyp)" stroke="#c9c4ba"/><line x1="${x0}" y1="372" x2="${x1}" y2="372" stroke="#d6d1c7" stroke-width="2"/>`;
 
@@ -4369,7 +4385,7 @@ const S2=`<path d="M360 40V380" stroke="#e5e3de" stroke-width="2"/>
  <g id="hC1" class="hf" style="opacity:0"><rect x="400" y="96" width="56" height="64" fill="#e7f0f8" stroke="#9aa0a6" stroke-width="2"/><path d="M428 96 V160" stroke="#9aa0a6" stroke-width="2"/><g stroke="#f08a3c" stroke-width="3" fill="none"><path d="M470 112 q10 -6 20 0 t20 0"/><path d="M470 130 q10 -6 20 0 t20 0"/></g><text x="455" y="182" text-anchor="middle" font-size="11" fill="#454541" font-weight="700">창문 뜨거운 바람</text></g>
  <g id="hC2" class="hf" style="opacity:0"><rect x="560" y="100" width="56" height="56" rx="6" fill="#fff" stroke="#9aa0a6"/><path d="M570 116h36M570 128h36M570 140h36" stroke="#f08a3c" stroke-width="3"/><text x="588" y="182" text-anchor="middle" font-size="11" fill="#454541" font-weight="700">전열기 켜고 끄기</text></g>
  <g id="hD0" class="hf" style="opacity:0">${badge('',530,210,250,'열 변화로 오동작',RED).replace('style="opacity:0"','')}</g>
- <g id="hE1" class="hf" style="opacity:0">${man(470,262,'#c98a3a','hSlow')}<text x="560" y="300" font-size="11.5" fill="#454541" font-weight="700">아주 천천히 · 살짝</text></g>
+ <g id="hE1" class="hf" style="opacity:0">${man(470,262,'#c98a3a','hSlow',{shirt:'#c98a3a',shirtD:'#a8722c'})}<text x="560" y="300" font-size="11.5" fill="#454541" font-weight="700">아주 천천히 · 살짝</text></g>
  <g id="hE0" class="hf" style="opacity:0">${badge('',530,346,250,'응답이 느려 놓칠 수 있음',RED).replace('style="opacity:0"','')}</g>
  <g id="hF0" class="hf" style="opacity:0"><text x="190" y="290" text-anchor="middle" font-size="12" fill="#5b87b5" font-weight="800">대신 열 변화엔 오동작 없음</text><text x="190" y="310" text-anchor="middle" font-size="12" fill="#5b87b5" font-weight="800">· 반응이 빠름</text></g>`;
 
